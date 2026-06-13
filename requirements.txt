@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+pydantic
+pytest
+pytest-cov
+httpx
+ruff
+sqlalchemy
+alembic
+openai
+httpx
+pydantic-settings
+redis
+hiredis
+jieba
+
