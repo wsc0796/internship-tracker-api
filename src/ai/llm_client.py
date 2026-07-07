@@ -4,6 +4,18 @@ from openai import OpenAI
 
 from src.config import LLM_API_KEY, LLM_BASE_URL, LLM_MODEL
 
+
+class LLMNotConfiguredError(Exception):
+    """Raised when LLM_API_KEY is not set and an AI call is attempted."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "LLM_API_KEY is not configured. "
+            "Set the environment variable or configure it in .env. "
+            "CRUD endpoints remain available without an API key."
+        )
+
+
 _client: OpenAI | None = None
 
 
@@ -14,11 +26,17 @@ def _get_client() -> OpenAI:
     return _client
 
 
+def _ensure_key() -> None:
+    if not LLM_API_KEY:
+        raise LLMNotConfiguredError()
+
+
 def chat_completion(
     system_prompt: str,
     user_prompt: str,
     response_format: dict | None = None,
 ) -> str:
+    _ensure_key()
     kwargs: dict = {
         "model": LLM_MODEL,
         "messages": [

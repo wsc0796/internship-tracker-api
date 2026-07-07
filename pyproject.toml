@@ -1,3 +1,12 @@
+[project]
+name = "internship-tracker-api"
+version = "0.1.0"
+description = "A FastAPI backend for internship tracking, JD analysis, AI job matching, RAG, and ReAct agent planning."
+requires-python = ">=3.12"
+authors = [
+  { name = "wsc0796" }
+]
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]

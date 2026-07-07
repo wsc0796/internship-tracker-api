@@ -6,7 +6,7 @@
 - **AI 工程化**：LLM API 调用 + 调用审计 + Redis 缓存降级 + Prompt 设计
 - **RAG 检索系统**：关键词分词 + 来源追踪 + 匹配分排序
 - **ReAct Agent**：工具白名单 + Pydantic 校验 + 副作用开关 + 迭代上限
-- **测试驱动开发**：81 个测试，90% 覆盖率，外部服务全部 mock
+- **测试驱动开发**：84 个测试，90% 覆盖率，外部服务全部 mock
 - **数据库设计**：SQLAlchemy + Alembic 迁移，7 张表，外键约束，状态流转
 - **规则引擎**：JD 技能抽取、岗位判断、能力差距分析的规则版实现
 - **求职闭环**：JD 收集 → 能力差距分析 → 简历证据沉淀 → 投递追踪
@@ -16,7 +16,7 @@
 > **求职定位**：Python 后端 / AI 应用开发 / 测试开发实习生
 **当前技术栈**：FastAPI · SQLAlchemy · Redis · pytest · LLM API · RAG · ReAct Agent
 
-[![CI](https://github.com/wsc0796/internship-tracker-api/actions/workflows/ci.yml/badge.svg)](https://github.com/wsc0796/internship-tracker-api/actions/workflows/ci.yml)
+[![CI](https://github.com/wsc0796/internship-tracker-api/actions/workflows/test.yml/badge.svg)](https://github.com/wsc0796/internship-tracker-api/actions/workflows/test.yml)
 
 ## 架构
 
@@ -191,7 +191,7 @@ ruff check .                                            # 代码检查
 - **RAG 来源追踪**: 每个回答附带检索到的文档来源和匹配分
 - **Agent 安全**: 工具白名单 + Pydantic 参数校验 + 副作用开关 + 重复检测 + 迭代上限
 - **JD 分析闭环**: 规则版技能抽取 + 岗位方向判断 + 缺口建议 + 求职文档沉淀
-- **测试覆盖**: 81 条测试，90% 覆盖率，外部依赖全部 mock
+- **测试覆盖**: 84 条测试，90% 覆盖率，外部依赖全部 mock
 
 ## JD 匹配证据
 
@@ -202,15 +202,35 @@ ruff check .                                            # 代码检查
 | **Python 后端 / FastAPI** | 完整的 routes → services → repositories → models 分层架构 | JD-008 AI 研究实习生 |
 | **LLM API 调用** | OpenAI-compatible 客户端 + 调用审计 + 失败记录 | JD-008、JD-007 |
 | **Prompt / RAG / Agent** | Keyword RAG（来源追踪 + 匹配分）+ ReAct Agent（工具白名单） | JD-006、JD-009 |
-| **pytest 自动化测试** | 81 个测试，90% 覆盖率，外部服务全部 mock | JD-012 PingCAP 测开 |
+| **pytest 自动化测试** | 84 个测试，90% 覆盖率，外部服务全部 mock | JD-012 PingCAP 测开 |
 | **缓存与降级** | Redis 缓存，不可用时自动降级到实时 LLM 调用 | JD-003（Java 后端通用要求）|
 | **数据库设计与迁移** | SQLAlchemy + Alembic，7 张表，外键约束，级联保护 | JD-003、JD-011 |
 | **API 设计** | RESTful CRUD + 分页 + 筛选 + 状态机 + 幂等 | JD-010 |
 | **Git / CI** | GitHub 管理，CI 自动 ruff + pytest + coverage | 通用要求 |
 | **求职业务理解** | `docs/career/` 完整求职文档 + `/jd-analysis/analyze` 规则引擎 | 展示工程思维和主动性 |
 
+## 环境变量
+
+| 变量 | 必需 | 默认值 | 说明 |
+|------|------|--------|------|
+| `DATABASE_URL` | 否 | `sqlite:///./internship_tracker.db` | 数据库连接 |
+| `REDIS_URL` | 否 | `redis://localhost:6379/0` | Redis 缓存（不可用时自动降级） |
+| `LLM_API_KEY` | 否 | （空） | LLM API Key。**不配置时 CRUD 可用，AI/RAG/Agent 返回 503** |
+| `LLM_BASE_URL` | 否 | `https://api.deepseek.com/v1` | OpenAI 兼容 API 地址 |
+| `LLM_MODEL` | 否 | `deepseek-chat` | 模型名 |
+| `LOG_FULL_AI_PROMPT` | 否 | `false` | 设为 `true` 时 AI 日志记录完整 prompt（默认仅记录 hash/长度） |
+| `CORS_ALLOW_ORIGINS` | 否 | `http://localhost:5173,...` | 逗号分隔的允许跨域来源 |
+
+## 安全边界
+
+- **数据访问**：所有查询通过 SQLAlchemy ORM 构造，不拼接用户输入到 raw SQL。
+- **AI 日志**：默认仅记录 prompt hash、字符数、延迟和摘要；完整 prompt 需显式开启 `LOG_FULL_AI_PROMPT=true`。
+- **LLM Key**：不配置 key 时启动不强制失败，AI 接口返回 503 + 结构化错误码。
+- **CORS**：使用 allowlist 配置，不使用 `allow_origins=["*"]`。
+- **Agent**：仅允许白名单工具，不访问文件系统/shell/外部 URL；`create_tasks` 受开关控制。
+
 ## 当前范围
 
 单用户本地 MVP，SQLite 数据库，不含认证/多租户/权限。
 
-Phase 10-14（BM25+Milvus、LangChain 迁移、独立扩展项目）规划在技术文档中，不阻塞主线交付。
+SQLite 设置 `check_same_thread=False` 适配 FastAPI 多线程，但**不适合多用户高并发写入**。若部署为多人服务，应迁移到 PostgreSQL/MySQL。不建议无认证情况下公网裸部署。
