@@ -16,6 +16,7 @@ from src.services.ai_call_log_service import AiCallLogService
 from src.services.application import ApplicationService
 from src.services.company import CompanyService
 from src.services.job import JobService
+from src.services.jd_analysis import JDAnalysisService
 from src.services.job_matching_service import JobMatchingService
 from src.services.knowledge_service import KnowledgeService
 from src.services.resume_service import ResumeService
@@ -64,6 +65,10 @@ def get_job_matching_service(
         SqlAlchemyResumeRepository(db),
         AiCallLogService(SqlAlchemyAiCallLogRepository(db)),
     )
+
+
+def get_jd_analysis_service() -> JDAnalysisService:
+    return JDAnalysisService()
 
 
 def get_knowledge_service(

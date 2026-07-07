@@ -1,6 +1,22 @@
 # Agentic Internship Coach
 
-面向后端实习求职的智能管理系统 —— 从投递管理到 AI 岗位匹配，再到 RAG 学习助手和 Agent 自动规划。
+**该项目证明了以下能力：**
+
+- **后端 API 开发**：FastAPI 分层架构，覆盖 CRUD、状态机、级联保护、分页筛选
+- **AI 工程化**：LLM API 调用 + 调用审计 + Redis 缓存降级 + Prompt 设计
+- **RAG 检索系统**：关键词分词 + 来源追踪 + 匹配分排序
+- **ReAct Agent**：工具白名单 + Pydantic 校验 + 副作用开关 + 迭代上限
+- **测试驱动开发**：81 个测试，90% 覆盖率，外部服务全部 mock
+- **数据库设计**：SQLAlchemy + Alembic 迁移，7 张表，外键约束，状态流转
+- **规则引擎**：JD 技能抽取、岗位判断、能力差距分析的规则版实现
+- **求职闭环**：JD 收集 → 能力差距分析 → 简历证据沉淀 → 投递追踪
+
+---
+
+> **求职定位**：Python 后端 / AI 应用开发 / 测试开发实习生
+**当前技术栈**：FastAPI · SQLAlchemy · Redis · pytest · LLM API · RAG · ReAct Agent
+
+[![CI](https://github.com/wsc0796/internship-tracker-api/actions/workflows/ci.yml/badge.svg)](https://github.com/wsc0796/internship-tracker-api/actions/workflows/ci.yml)
 
 ## 架构
 
@@ -21,6 +37,7 @@ HTTP层    业务规则    数据访问     ORM模型
 | Cache | `src/cache/` | Redis 缓存 |
 | RAG | `src/rag/` | 关键词检索 + RAG 服务 |
 | Agent | `src/agent/` | 工具注册 + ReAct 循环 |
+| Career Docs | `docs/career/` | JD 样本、技能差距、周计划、简历证据 |
 
 ## 快速开始
 
@@ -90,6 +107,51 @@ curl http://localhost:8000/health
 
 Agent 工具：`get_job_requirements` / `get_resume_skills` / `search_learning_notes` / `create_study_task`（受 `create_tasks` 开关控制）。
 
+### JD Analysis
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| POST | `/jd-analysis/analyze` | 规则版 JD 技能抽取、岗位方向判断和能力缺口建议 |
+
+请求示例：
+
+```json
+{
+  "jd_text": "Java 后端实习，要求 Spring Boot、MyBatis、MySQL，熟悉 Redis 优先。",
+  "my_skills": ["Java", "MySQL", "Git"]
+}
+```
+
+响应示例：
+
+```json
+{
+  "job_type": "java_backend",
+  "required_skills": ["Java", "Spring Boot", "MyBatis", "MySQL"],
+  "bonus_skills": ["Redis"],
+  "matched_skills": ["Java", "MySQL"],
+  "missing_skills": ["Spring Boot", "MyBatis"],
+  "match_score": 50,
+  "next_actions": [
+    "围绕 Spring Boot 做一个最小项目证据：接口、测试、README 示例三件套。",
+    "围绕 MyBatis 做一个最小项目证据：接口、测试、README 示例三件套。"
+  ]
+}
+```
+
+## 求职闭环文档
+
+`docs/career/` 是本项目的实习求职操作台：
+
+- `jd_samples.md`：粘贴 10 条真实 JD。
+- `jd_analysis_table.md`：记录每个岗位的技能、匹配度、缺口和投递反馈。
+- `skill_gap_matrix.md`：汇总技能频率、当前分数、目标分数和补强方式。
+- `weekly_action_plan.md`：第 1 周 JD 分析、项目补强、简历证据计划。
+- `resume_bullets_draft.md`：按全栈 + Agent、Java 后端保守版、测试开发版拆分简历描述。
+- `fullstack_agent_positioning.md`：全栈 + Agent 求职定位、能力树和作品路线。
+- `testing_evidence.md`：测试自动化 / 质量工程证据，与测开 JD 对齐。
+- `final_resume_evidence.md`：区分现在能写进简历和暂时不能写的内容。
+
 ## 数据库迁移
 
 ```bash
@@ -128,7 +190,24 @@ ruff check .                                            # 代码检查
 - **Redis 降级**: 缓存不可用时自动回退直接调 LLM
 - **RAG 来源追踪**: 每个回答附带检索到的文档来源和匹配分
 - **Agent 安全**: 工具白名单 + Pydantic 参数校验 + 副作用开关 + 重复检测 + 迭代上限
-- **测试覆盖**: 73 条测试，90% 覆盖率，外部依赖全部 mock
+- **JD 分析闭环**: 规则版技能抽取 + 岗位方向判断 + 缺口建议 + 求职文档沉淀
+- **测试覆盖**: 81 条测试，90% 覆盖率，外部依赖全部 mock
+
+## JD 匹配证据
+
+以下映射基于 13 条真实 JD 样本的分析结果，证明本项目与市场的对齐程度。
+
+| JD 高频要求 | 项目证据 | 匹配岗位示例 |
+|-------------|---------|-------------|
+| **Python 后端 / FastAPI** | 完整的 routes → services → repositories → models 分层架构 | JD-008 AI 研究实习生 |
+| **LLM API 调用** | OpenAI-compatible 客户端 + 调用审计 + 失败记录 | JD-008、JD-007 |
+| **Prompt / RAG / Agent** | Keyword RAG（来源追踪 + 匹配分）+ ReAct Agent（工具白名单） | JD-006、JD-009 |
+| **pytest 自动化测试** | 81 个测试，90% 覆盖率，外部服务全部 mock | JD-012 PingCAP 测开 |
+| **缓存与降级** | Redis 缓存，不可用时自动降级到实时 LLM 调用 | JD-003（Java 后端通用要求）|
+| **数据库设计与迁移** | SQLAlchemy + Alembic，7 张表，外键约束，级联保护 | JD-003、JD-011 |
+| **API 设计** | RESTful CRUD + 分页 + 筛选 + 状态机 + 幂等 | JD-010 |
+| **Git / CI** | GitHub 管理，CI 自动 ruff + pytest + coverage | 通用要求 |
+| **求职业务理解** | `docs/career/` 完整求职文档 + `/jd-analysis/analyze` 规则引擎 | 展示工程思维和主动性 |
 
 ## 当前范围
 
