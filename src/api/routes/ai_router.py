@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from src.ai.llm_client import LLMNotConfiguredError
 from src.api.dependencies import get_job_matching_service
 from src.schemas.ai import JobMatchRequest, JobMatchResponse
 from src.services.application import JobReferenceNotFoundError
@@ -19,6 +20,8 @@ def match_job(
 ) -> JobMatchResponse:
     try:
         return service.match(job_id, body.resume_id)
+    except LLMNotConfiguredError:
+        raise
     except JobReferenceNotFoundError as error:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

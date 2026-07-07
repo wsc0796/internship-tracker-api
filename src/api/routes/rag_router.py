@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
+from src.ai.llm_client import LLMNotConfiguredError
 from src.api.dependencies import get_rag_service
 from src.rag.rag_service import RagService
 
@@ -21,6 +22,8 @@ def answer_question(
         )
     try:
         return service.answer(question.strip())
+    except LLMNotConfiguredError:
+        raise
     except Exception:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,

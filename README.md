@@ -152,6 +152,26 @@ Agent 工具：`get_job_requirements` / `get_resume_skills` / `search_learning_n
 - `testing_evidence.md`：测试自动化 / 质量工程证据，与测开 JD 对齐。
 - `final_resume_evidence.md`：区分现在能写进简历和暂时不能写的内容。
 
+## 面试展示入口
+
+> 面试官 30 秒快速定位：按以下顺序查看即可理解项目价值。
+
+| 你想了解 | 看这里 | 为什么 |
+|---------|--------|--------|
+| 项目能做什么 | [API 列表](#api-列表) + Swagger `/docs` | 10 个模块、25+ 端点一览 |
+| 代码质量 | `pytest -v --cov=src` → 84 tests / 90% | CI 自动验证 |
+| 架构设计 | [架构](#架构) + `src/api/dependencies.py` | 三层分层 + 依赖注入 |
+| AI 集成 | `src/ai/llm_client.py` + `src/services/job_matching_service.py` | LLM 调用 + 缓存降级 + 审计 |
+| Agent 实现 | `src/agent/react_loop.py` + `src/agent/tool_registry.py` | ReAct Loop + 工具白名单 |
+| 求职业务理解 | `docs/career/` → [求职闭环文档](#求职闭环文档) | JD → 技能差距 → 学习计划闭环 |
+| 安全与边界 | [安全边界](#安全边界) + [当前范围](#当前范围) | SQL注入防护、日志脱敏、MVP边界 |
+
+### 面试可深讲的 3 个模块
+
+1. **JD 分析规则引擎**（`src/services/jd_analysis.py`：37 条技能规则 → 必备/加分分离 → 岗位分类 → 匹配分 → 学习建议，纯 Python 零 LLM 成本，毫秒级响应）
+2. **AI 匹配 + Redis 缓存降级**（`src/services/job_matching_service.py`：JD+简历 → DeepSeek LLM → SHA256 缓存 key → Redis 24h TTL → 不可用时降级直调。面试能讲：为什么不用精确匹配？缓存 key 为什么选 SHA256？降级策略怎么设计的？）
+3. **ReAct Agent 安全设计**（`src/agent/react_loop.py`：工具白名单 + Pydantic 参数校验 + `create_tasks` 副作用开关 + 重复调用检测 + 最大迭代上限。面试能讲：Agent 安全风险有哪些？你的设计怎么防的？）
+
 ## 数据库迁移
 
 ```bash
